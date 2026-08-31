@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Papan Tugas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #12141c;
+    --bg-panel: #191c27;
+    --line: #2b2f3d;
+    --paper: #f2ede1;
+    --paper-dim: #e7e0d0;
+    --ink: #1d1c1a;
+    --ink-soft: #6b6558;
+    --brass: #c79a3d;
+    --teal: #4f8f83;
+    --rust: #a8503d;
+    --text-light: #e9e6df;
+    --text-mute: #8c90a0;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text-light);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+  }
+  .wrap{
+    max-width:920px;
+    margin:0 auto;
+    padding:32px 20px 80px;
+  }
+  header{
+    border-bottom:1px solid var(--line);
+    padding-bottom:20px;
+    margin-bottom:28px;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  .admin-link{
+    font-size:0.8rem;
+    color:var(--text-mute);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:8px 14px;
+    text-decoration:none;
+    white-space:nowrap;
+  }
+  .admin-link:hover{color:var(--brass);border-color:var(--brass);}
+  .brand h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:2rem;
+    margin:0 0 4px;
+    letter-spacing:-0.01em;
+  }
+  .brand p{
+    margin:0;
+    color:var(--text-mute);
+    font-size:0.92rem;
+  }
+  .meta-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:18px;
+    color:var(--text-mute);
+    font-size:0.85rem;
+  }
+  .count strong{color:var(--text-light);}
+  .refresh-btn{
+    background:none;
+    border:1px solid var(--line);
+    color:var(--text-mute);
+    border-radius:6px;
+    padding:6px 12px;
+    font-size:0.8rem;
+    cursor:pointer;
+  }
+  .refresh-btn:hover{color:var(--text-light);border-color:var(--brass);}
+
+  .ticket{
+    display:flex;
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:3px;
+    margin-bottom:12px;
+    overflow:hidden;
+    box-shadow:0 2px 10px rgba(0,0,0,.25);
+    transition:opacity .2s;
+  }
+  .ticket.done{opacity:.55;}
+  .stripe{width:6px;flex-shrink:0;}
+  .stripe.p-tinggi{background:var(--rust);}
+  .stripe.p-sedang{background:var(--brass);}
+  .stripe.p-rendah{background:var(--teal);}
+
+  .ticket-body{
+    flex:1;
+    padding:16px 18px;
+    display:flex;
+    gap:16px;
+    align-items:flex-start;
+    flex-wrap:wrap;
+  }
+  .status-dot{
+    margin-top:5px;
+    width:16px;height:16px;
+    border:2px solid var(--ink-soft);
+    border-radius:50%;
+    flex-shrink:0;
+  }
+  .status-dot.checked{background:var(--teal);border-color:var(--teal);}
+  .ticket-main{flex:1;min-width:180px;}
+  .ticket-main h3{
+    font-family:'Fraunces',serif;
+    font-size:1.08rem;
+    font-weight:600;
+    margin:0 0 4px;
+  }
+  .ticket.done h3{text-decoration:line-through;}
+  .ticket-main p{
+    margin:0;
+    font-size:0.87rem;
+    color:var(--ink-soft);
+    line-height:1.45;
+  }
+  .ticket-facts{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.78rem;
+    text-align:right;
+    color:var(--ink-soft);
+    flex-shrink:0;
+  }
+  .ticket-facts .dur{
+    color:var(--ink);
+    background:var(--paper-dim);
+    padding:3px 8px;
+    border-radius:3px;
+  }
+  .ticket-facts .due.overdue{color:var(--rust);font-weight:600;}
+  .ticket-attach{
+    width:100%;
+    margin-top:8px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .ticket-attach img{
+    width:56px;height:56px;
+    object-fit:cover;
+    border-radius:4px;
+    border:1px solid var(--ink-soft);
+    cursor:pointer;
+  }
+  .ticket-attach a.file-link{
+    font-size:0.78rem;
+    color:var(--teal);
+    text-decoration:none;
+    border-bottom:1px dotted var(--teal);
+  }
+
+  .empty{
+    text-align:center;
+    padding:60px 20px;
+    color:var(--text-mute);
+    border:1px dashed var(--line);
+    border-radius:8px;
+  }
+  .empty p{margin:6px 0 0;font-size:0.88rem;}
+
+  @media (max-width:520px){
+    .ticket-body{flex-wrap:wrap;}
+    .ticket-facts{flex-direction:row;text-align:left;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>Papan Tugas</h1>
+      <p>Daftar tugas beserta waktu pengerjaan dan tenggat. Halaman ini hanya untuk melihat.</p>
+    </div>
+    <a href="admin.html" class="admin-link">Masuk Panel Admin</a>
+  </header>
+
+  <div class="meta-row">
+    <span class="count"><strong id="countActive">0</strong> tugas belum selesai · <span id="countTotal">0 total</span></span>
+    <button class="refresh-btn" id="refreshBtn">Segarkan</button>
+  </div>
+  <div id="ticketContainer"></div>
+  <div id="emptyState" class="empty" style="display:none;">
+    <div style="font-size:1.4rem;">🗒️</div>
+    <p>Belum ada tugas yang ditambahkan admin.</p>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'papan-tugas:tasks';
+let tasks = [];
+
+const listEl = document.getElementById('ticketContainer');
+const emptyEl = document.getElementById('emptyState');
+const countActiveEl = document.getElementById('countActive');
+const countTotalEl = document.getElementById('countTotal');
+
+document.getElementById('refreshBtn').onclick = loadTasks;
+
+async function loadTasks(){
+  listEl.innerHTML = '<div class="empty"><p>Memuat tugas…</p></div>';
+  try{
+    const result = await window.storage.get(STORAGE_KEY, true);
+    tasks = result ? JSON.parse(result.value) : [];
+  }catch(e){
+    tasks = [];
+  }
+  render();
+}
+
+function fmtDuration(val, unit){ return `${val} ${unit}`; }
+function fmtDeadline(iso){
+  const d = new Date(iso);
+  return d.toLocaleString('id-ID', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+}
+function isOverdue(task){
+  return !task.done && new Date(task.deadline).getTime() < Date.now();
+}
+
+function render(){
+  listEl.innerHTML = '';
+  const sorted = [...tasks].sort((a,b) => {
+    if(a.done !== b.done) return a.done ? 1 : -1;
+    return new Date(a.deadline) - new Date(b.deadline);
+  });
+
+  if(sorted.length === 0){
+    emptyEl.style.display = 'block';
+  } else {
+    emptyEl.style.display = 'none';
+    sorted.forEach(t => listEl.appendChild(renderTicket(t)));
+  }
+
+  const activeCount = tasks.filter(t => !t.done).length;
+  countActiveEl.textContent = activeCount;
+  countTotalEl.textContent = `${tasks.length} total`;
+}
+
+function renderTicket(t){
+  const ticket = document.createElement('div');
+  ticket.className = 'ticket' + (t.done ? ' done' : '');
+
+  const stripe = document.createElement('div');
+  stripe.className = `stripe p-${t.priority}`;
+  ticket.appendChild(stripe);
+
+  const body = document.createElement('div');
+  body.className = 'ticket-body';
+
+  const dot = document.createElement('div');
+  dot.className = 'status-dot' + (t.done ? ' checked' : '');
+  body.appendChild(dot);
+
+  const main = document.createElement('div');
+  main.className = 'ticket-main';
+  const h3 = document.createElement('h3');
+  h3.textContent = t.title;
+  main.appendChild(h3);
+  if(t.desc){
+    const p = document.createElement('p');
+    p.textContent = t.desc;
+    main.appendChild(p);
+  }
+  body.appendChild(main);
+
+  const facts = document.createElement('div');
+  facts.className = 'ticket-facts';
+  const dur = document.createElement('span');
+  dur.className = 'dur';
+  dur.textContent = fmtDuration(t.durVal, t.durUnit);
+  facts.appendChild(dur);
+  const due = document.createElement('span');
+  due.className = 'due' + (isOverdue(t) ? ' overdue' : '');
+  due.textContent = (isOverdue(t) ? 'Lewat tenggat · ' : 'Tenggat ') + fmtDeadline(t.deadline);
+  facts.appendChild(due);
+  body.appendChild(facts);
+
+  if(t.attachData || t.attachUrl){
+    const attach = document.createElement('div');
+    attach.className = 'ticket-attach';
+    if(t.attachData){
+      const img = document.createElement('img');
+      img.src = t.attachData;
+      img.alt = 'Lampiran foto';
+      img.onclick = () => window.open(t.attachData, '_blank');
+      attach.appendChild(img);
+    } else if(t.attachUrl){
+      const a = document.createElement('a');
+      a.className = 'file-link';
+      a.href = t.attachUrl;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = '📎 Lihat lampiran';
+      attach.appendChild(a);
+    }
+    body.appendChild(attach);
+  }
+
+  ticket.appendChild(body);
+  return ticket;
+}
+
+loadTasks();
+</script>
+</body>
+</html>

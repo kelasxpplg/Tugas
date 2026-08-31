@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel Admin - Papan Tugas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #12141c;
+    --bg-panel: #191c27;
+    --line: #2b2f3d;
+    --paper: #f2ede1;
+    --paper-dim: #e7e0d0;
+    --ink: #1d1c1a;
+    --ink-soft: #6b6558;
+    --brass: #c79a3d;
+    --brass-dim: #9c7a2f;
+    --teal: #4f8f83;
+    --rust: #a8503d;
+    --text-light: #e9e6df;
+    --text-mute: #8c90a0;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text-light);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+  }
+  .wrap{
+    max-width:920px;
+    margin:0 auto;
+    padding:32px 20px 80px;
+  }
+  header{
+    border-bottom:1px solid var(--line);
+    padding-bottom:20px;
+    margin-bottom:28px;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  .brand h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:2rem;
+    margin:0 0 4px;
+    letter-spacing:-0.01em;
+  }
+  .brand p{
+    margin:0;
+    color:var(--text-mute);
+    font-size:0.92rem;
+  }
+  .view-link{
+    font-size:0.8rem;
+    color:var(--text-mute);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:8px 14px;
+    text-decoration:none;
+    white-space:nowrap;
+  }
+  .view-link:hover{color:var(--brass);border-color:var(--brass);}
+  .badge-admin{
+    font-size:0.72rem;
+    color:var(--brass);
+    border:1px solid var(--brass);
+    border-radius:20px;
+    padding:4px 10px;
+    letter-spacing:0.02em;
+  }
+
+  .layout{
+    display:grid;
+    grid-template-columns:340px 1fr;
+    gap:24px;
+    align-items:start;
+  }
+  @media (max-width:760px){
+    .layout{grid-template-columns:1fr;}
+  }
+
+  .admin-panel{
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:24px;
+    position:sticky;
+    top:20px;
+  }
+  .admin-panel h2{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:1.2rem;
+    margin:0 0 4px;
+  }
+  .admin-panel > p{
+    margin:0 0 20px;
+    color:var(--text-mute);
+    font-size:0.85rem;
+  }
+  .field{margin-bottom:14px;}
+  .field label{
+    display:block;
+    font-size:0.78rem;
+    color:var(--text-mute);
+    margin-bottom:6px;
+  }
+  .field input, .field textarea, .field select{
+    width:100%;
+    background:#0f111a;
+    border:1px solid var(--line);
+    color:var(--text-light);
+    border-radius:6px;
+    padding:9px 11px;
+    font-family:'Inter',sans-serif;
+    font-size:0.88rem;
+  }
+  .field textarea{resize:vertical;min-height:56px;}
+  .field input:focus, .field textarea:focus, .field select:focus{
+    outline:2px solid var(--brass);
+    outline-offset:1px;
+  }
+  .row2{display:flex;gap:10px;}
+  .row2 .field{flex:1;}
+  .submit-btn{
+    width:100%;
+    background:var(--brass);
+    color:#1d1608;
+    border:none;
+    border-radius:6px;
+    padding:11px;
+    font-size:0.9rem;
+    font-weight:600;
+    cursor:pointer;
+    margin-top:2px;
+  }
+  .submit-btn:hover{background:var(--brass-dim);}
+  .status-msg{
+    margin-top:10px;
+    font-size:0.8rem;
+    color:var(--teal);
+    min-height:1em;
+  }
+  .status-msg.error{color:var(--rust);}
+  .attach-hint{
+    font-size:0.72rem;
+    color:var(--text-mute);
+    margin-top:4px;
+  }
+  .attach-or{
+    text-align:center;
+    font-size:0.72rem;
+    color:var(--text-mute);
+    margin:2px 0 10px;
+  }
+  .attach-preview{
+    margin-top:8px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .attach-preview img{
+    width:52px;height:52px;
+    object-fit:cover;
+    border-radius:5px;
+    border:1px solid var(--line);
+  }
+  .attach-preview .remove-attach{
+    background:none;
+    border:1px solid var(--line);
+    color:var(--text-mute);
+    border-radius:5px;
+    padding:4px 8px;
+    font-size:0.72rem;
+    cursor:pointer;
+  }
+  .ticket-attach{
+    width:100%;
+    margin-top:8px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .ticket-attach img{
+    width:56px;height:56px;
+    object-fit:cover;
+    border-radius:4px;
+    border:1px solid var(--ink-soft);
+    cursor:pointer;
+  }
+  .ticket-attach a.file-link{
+    font-size:0.78rem;
+    color:var(--teal);
+    text-decoration:none;
+    border-bottom:1px dotted var(--teal);
+  }
+
+  .meta-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:16px;
+    color:var(--text-mute);
+    font-size:0.85rem;
+  }
+  .count strong{color:var(--text-light);}
+
+  .ticket{
+    display:flex;
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:3px;
+    margin-bottom:12px;
+    overflow:hidden;
+    box-shadow:0 2px 10px rgba(0,0,0,.25);
+    transition:opacity .2s;
+  }
+  .ticket.done{opacity:.55;}
+  .stripe{width:6px;flex-shrink:0;}
+  .stripe.p-tinggi{background:var(--rust);}
+  .stripe.p-sedang{background:var(--brass);}
+  .stripe.p-rendah{background:var(--teal);}
+  .ticket-body{
+    flex:1;
+    padding:14px 16px;
+    display:flex;
+    gap:14px;
+    align-items:flex-start;
+    flex-wrap:wrap;
+  }
+  .check{
+    margin-top:3px;
+    width:20px;height:20px;
+    border:2px solid var(--ink-soft);
+    border-radius:50%;
+    flex-shrink:0;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    background:transparent;
+    padding:0;
+  }
+  .check.checked{background:var(--teal);border-color:var(--teal);}
+  .check.checked::after{content:"✓";color:#fff;font-size:12px;font-weight:700;}
+  .ticket-main{flex:1;min-width:140px;}
+  .ticket-main h3{
+    font-family:'Fraunces',serif;
+    font-size:1.02rem;
+    font-weight:600;
+    margin:0 0 4px;
+  }
+  .ticket.done h3{text-decoration:line-through;}
+  .ticket-main p{margin:0;font-size:0.85rem;color:var(--ink-soft);line-height:1.4;}
+  .ticket-facts{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.76rem;
+    text-align:right;
+    color:var(--ink-soft);
+    flex-shrink:0;
+  }
+  .ticket-facts .dur{color:var(--ink);background:var(--paper-dim);padding:3px 8px;border-radius:3px;}
+  .ticket-facts .due.overdue{color:var(--rust);font-weight:600;}
+  .del{
+    align-self:flex-start;
+    background:none;
+    border:none;
+    color:var(--ink-soft);
+    cursor:pointer;
+    font-size:1.05rem;
+    line-height:1;
+    padding:2px 4px;
+  }
+  .del:hover{color:var(--rust);}
+  .empty{
+    text-align:center;
+    padding:50px 20px;
+    color:var(--text-mute);
+    border:1px dashed var(--line);
+    border-radius:8px;
+  }
+  .empty p{margin:6px 0 0;font-size:0.86rem;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>Papan Tugas</h1>
+      <p>Tambahkan tugas baru dan kelola tugas yang sudah ada.</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <a href="index.html" class="view-link">Lihat Papan Tugas</a>
+      <span class="badge-admin">Panel Admin</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div class="admin-panel">
+      <h2>Tambah Tugas Baru</h2>
+      <p>Perubahan langsung terlihat oleh siapa pun yang membuka halaman lihat.</p>
+      <form id="taskForm">
+        <div class="field">
+          <label for="title">Judul tugas</label>
+          <input type="text" id="title" required placeholder="Contoh: Revisi laporan keuangan">
+        </div>
+        <div class="field">
+          <label for="desc">Deskripsi (opsional)</label>
+          <textarea id="desc" placeholder="Detail singkat mengenai tugas ini"></textarea>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="durVal">Waktu pengerjaan</label>
+            <input type="number" id="durVal" min="1" required placeholder="2">
+          </div>
+          <div class="field">
+            <label for="durUnit">Satuan</label>
+            <select id="durUnit">
+              <option value="menit">menit</option>
+              <option value="jam" selected>jam</option>
+              <option value="hari">hari</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="deadline">Tenggat</label>
+          <input type="datetime-local" id="deadline" required>
+        </div>
+        <div class="field">
+          <label for="priority">Prioritas</label>
+          <select id="priority">
+            <option value="rendah">Rendah</option>
+            <option value="sedang" selected>Sedang</option>
+            <option value="tinggi">Tinggi</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="attachImg">Lampirkan foto (opsional)</label>
+          <input type="file" id="attachImg" accept="image/*">
+          <p class="attach-hint">Foto otomatis dikompres sebelum disimpan.</p>
+          <div id="attachPreview" class="attach-preview" style="display:none;">
+            <img id="attachPreviewImg" alt="Pratinjau lampiran">
+            <button type="button" id="removeAttach" class="remove-attach">Hapus foto</button>
+          </div>
+        </div>
+        <div class="attach-or">— atau —</div>
+        <div class="field">
+          <label for="attachUrl">Tautan file (PDF, dokumen, dll)</label>
+          <input type="url" id="attachUrl" placeholder="https://drive.google.com/...">
+        </div>
+        <button type="submit" class="submit-btn">Tambah Tugas</button>
+        <div id="statusMsg" class="status-msg"></div>
+      </form>
+    </div>
+
+    <div class="list-side">
+      <div class="meta-row">
+        <span class="count"><strong id="countActive">0</strong> tugas belum selesai · <span id="countTotal">0 total</span></span>
+      </div>
+      <div id="ticketContainer"></div>
+      <div id="emptyState" class="empty" style="display:none;">
+        <div style="font-size:1.4rem;">🗒️</div>
+        <p>Belum ada tugas. Gunakan form di samping untuk menambahkan.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'papan-tugas:tasks';
+let tasks = [];
+
+const listEl = document.getElementById('ticketContainer');
+const emptyEl = document.getElementById('emptyState');
+const countActiveEl = document.getElementById('countActive');
+const countTotalEl = document.getElementById('countTotal');
+const statusMsg = document.getElementById('statusMsg');
+
+const attachImgInput = document.getElementById('attachImg');
+const attachUrlInput = document.getElementById('attachUrl');
+const attachPreview = document.getElementById('attachPreview');
+const attachPreviewImg = document.getElementById('attachPreviewImg');
+const removeAttachBtn = document.getElementById('removeAttach');
+let pendingAttachData = null;
+
+function compressImage(file, maxDim, quality){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        if(width > height && width > maxDim){
+          height = Math.round(height * (maxDim / width));
+          width = maxDim;
+        } else if(height > maxDim){
+          width = Math.round(width * (maxDim / height));
+          height = maxDim;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+attachImgInput.addEventListener('change', async () => {
+  const file = attachImgInput.files[0];
+  if(!file) return;
+  statusMsg.classList.remove('error');
+  statusMsg.textContent = 'Mengompres foto…';
+  try{
+    pendingAttachData = await compressImage(file, 700, 0.7);
+    attachPreviewImg.src = pendingAttachData;
+    attachPreview.style.display = 'flex';
+    attachUrlInput.value = '';
+    statusMsg.textContent = `Foto siap (${Math.round(pendingAttachData.length/1024)} KB).`;
+  }catch(e){
+    statusMsg.textContent = 'Gagal memproses foto.';
+    statusMsg.classList.add('error');
+  }
+});
+
+removeAttachBtn.addEventListener('click', () => {
+  pendingAttachData = null;
+  attachImgInput.value = '';
+  attachPreview.style.display = 'none';
+});
+
+attachUrlInput.addEventListener('input', () => {
+  if(attachUrlInput.value.trim()){
+    pendingAttachData = null;
+    attachImgInput.value = '';
+    attachPreview.style.display = 'none';
+  }
+});
+
+async function loadTasks(){
+  listEl.innerHTML = '<div class="empty"><p>Memuat tugas…</p></div>';
+  try{
+    const result = await window.storage.get(STORAGE_KEY, true);
+    tasks = result ? JSON.parse(result.value) : [];
+  }catch(e){
+    tasks = [];
+  }
+  render();
+}
+
+async function saveTasks(){
+  try{
+    await window.storage.set(STORAGE_KEY, JSON.stringify(tasks), true);
+  }catch(e){
+    console.error('Gagal menyimpan', e);
+  }
+}
+
+function fmtDuration(val, unit){ return `${val} ${unit}`; }
+function fmtDeadline(iso){
+  const d = new Date(iso);
+  return d.toLocaleString('id-ID', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+}
+function isOverdue(task){
+  return !task.done && new Date(task.deadline).getTime() < Date.now();
+}
+
+function render(){
+  listEl.innerHTML = '';
+  const sorted = [...tasks].sort((a,b) => {
+    if(a.done !== b.done) return a.done ? 1 : -1;
+    return new Date(a.deadline) - new Date(b.deadline);
+  });
+
+  if(sorted.length === 0){
+    emptyEl.style.display = 'block';
+  } else {
+    emptyEl.style.display = 'none';
+    sorted.forEach(t => listEl.appendChild(renderTicket(t)));
+  }
+
+  const activeCount = tasks.filter(t => !t.done).length;
+  countActiveEl.textContent = activeCount;
+  countTotalEl.textContent = `${tasks.length} total`;
+}
+
+function renderTicket(t){
+  const ticket = document.createElement('div');
+  ticket.className = 'ticket' + (t.done ? ' done' : '');
+
+  const stripe = document.createElement('div');
+  stripe.className = `stripe p-${t.priority}`;
+  ticket.appendChild(stripe);
+
+  const body = document.createElement('div');
+  body.className = 'ticket-body';
+
+  const check = document.createElement('button');
+  check.className = 'check' + (t.done ? ' checked' : '');
+  check.setAttribute('aria-label', 'Tandai selesai');
+  check.onclick = () => toggleDone(t.id);
+  body.appendChild(check);
+
+  const main = document.createElement('div');
+  main.className = 'ticket-main';
+  const h3 = document.createElement('h3');
+  h3.textContent = t.title;
+  main.appendChild(h3);
+  if(t.desc){
+    const p = document.createElement('p');
+    p.textContent = t.desc;
+    main.appendChild(p);
+  }
+  body.appendChild(main);
+
+  const facts = document.createElement('div');
+  facts.className = 'ticket-facts';
+  const dur = document.createElement('span');
+  dur.className = 'dur';
+  dur.textContent = fmtDuration(t.durVal, t.durUnit);
+  facts.appendChild(dur);
+  const due = document.createElement('span');
+  due.className = 'due' + (isOverdue(t) ? ' overdue' : '');
+  due.textContent = (isOverdue(t) ? 'Lewat tenggat · ' : 'Tenggat ') + fmtDeadline(t.deadline);
+  facts.appendChild(due);
+  body.appendChild(facts);
+
+  if(t.attachData || t.attachUrl){
+    const attach = document.createElement('div');
+    attach.className = 'ticket-attach';
+    if(t.attachData){
+      const img = document.createElement('img');
+      img.src = t.attachData;
+      img.alt = 'Lampiran foto';
+      img.onclick = () => window.open(t.attachData, '_blank');
+      attach.appendChild(img);
+    } else if(t.attachUrl){
+      const a = document.createElement('a');
+      a.className = 'file-link';
+      a.href = t.attachUrl;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = '📎 Lihat lampiran';
+      attach.appendChild(a);
+    }
+    body.appendChild(attach);
+  }
+
+  const del = document.createElement('button');
+  del.className = 'del';
+  del.textContent = '✕';
+  del.setAttribute('aria-label', 'Hapus tugas');
+  del.onclick = () => deleteTask(t.id);
+  body.appendChild(del);
+
+  ticket.appendChild(body);
+  return ticket;
+}
+
+function toggleDone(id){
+  const t = tasks.find(x => x.id === id);
+  if(t){ t.done = !t.done; render(); saveTasks(); }
+}
+
+function deleteTask(id){
+  tasks = tasks.filter(x => x.id !== id);
+  render(); saveTasks();
+}
+
+document.getElementById('taskForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const title = document.getElementById('title').value.trim();
+  const desc = document.getElementById('desc').value.trim();
+  const durVal = document.getElementById('durVal').value;
+  const durUnit = document.getElementById('durUnit').value;
+  const deadline = document.getElementById('deadline').value;
+  const priority = document.getElementById('priority').value;
+
+  if(!title || !durVal || !deadline){
+    statusMsg.textContent = 'Lengkapi judul, waktu pengerjaan, dan tenggat.';
+    statusMsg.classList.add('error');
+    return;
+  }
+
+  const attachUrl = attachUrlInput.value.trim();
+  const newTask = {
+    id: 'task_' + Date.now(),
+    title, desc, durVal, durUnit, deadline, priority,
+    attachData: pendingAttachData || null,
+    attachUrl: attachUrl || null,
+    done:false
+  };
+  tasks.push(newTask);
+  await saveTasks();
+
+  statusMsg.classList.remove('error');
+  statusMsg.textContent = 'Tugas ditambahkan.';
+  e.target.reset();
+  document.getElementById('durUnit').value = 'jam';
+  document.getElementById('priority').value = 'sedang';
+  pendingAttachData = null;
+  attachPreview.style.display = 'none';
+  render();
+  setTimeout(() => { statusMsg.textContent = ''; }, 2000);
+});
+
+loadTasks();
+</script>
+</body>
+</html>
